@@ -10,7 +10,8 @@
   <p align="center">
     <b>
       <a href="https://wristband.dev">Website</a> •
-      <a href="https://docs.wristband.dev">Documentation</a>
+      <a href="https://docs.wristband.dev">Documentation</a> •
+      <a href="https://docs.wristband.dev/llms.txt">LLMs.txt</a>
     </b>
   </p>
 </div>
@@ -39,12 +40,12 @@ When an unauthenticated user attempts to access the frontend, it will redirect t
 
 ## Requirements
 
-This demo app requires .NET SDK 8, 9, or 10. If you don't have any of these installed, you can download and install from the official .NET website:
+This demo app requires .NET SDK 10 or higher. If you don't have it installed, you can download and install it from the official .NET website:
 1. Visit [https://dotnet.microsoft.com/download](https://dotnet.microsoft.com/download).
-2. Download and run the .NET SDK installer for your operating system (version 8.0, 9.0, or 10.0).
+2. Download and run the .NET SDK installer for your operating system (version 10.0 or higher).
 3. Verify the installation by opening a terminal or command prompt and running:
 ```bash
-dotnet --version # Should show 8.x.x or higher
+dotnet --version # Should show 10.x.x or higher
 ```
 
 Additionally, the React frontend's Vite server requires Node.js version 22 or higher with `npm`. To install:
@@ -95,30 +96,38 @@ Before attempting to run the application, you'll need to install all project dep
 
 #### .NET dependencies
 
-From the root directory of this repo, run the following commands to install dependencies and build all C# projects:
+From the root directory of this repo, install dependencies for C# projects:
 
 ```bash
 dotnet restore
+```
+
+Then, build the backend C# projects:
+
+```bash
 dotnet build
 ```
 
 #### React dependencies
 
-Navigate into React project directory where the `package.json` file is located and install all dependencies:
+From the root directory of this repo, install the React project's dependencies:
 
 ```bash
-cd ./react-frontend/clientapp
-npm install
+npm install --prefix ./react-frontend/clientapp
 ```
-
-Once done, you can navigate back to the root directory to run the application.
 
 ### 5) Run the application
 
-> [!WARNING]
-> Make sure you are in the root directory of this repository.
+With Microsoft Aspire, you will launch both the C# backend AND the desired frontend simultaneously. YARP (Yet Another Reverse Proxy) will expose the frontend and backend projects on port `6001`.
 
-With Microsoft Aspire, you will launch both the C# backend AND the desired frontend simultaneously. YARP (Yet Another Reverse Proxy) will expose the frontend and backend projects on port `6001`. To run from the command line, you can use the following command from this project's root directory:
+> [!NOTE]
+> The first time you run the demo with a new .NET SDK, your OS may ask you to trust the "ASP.NET Core HTTPS development certificate". This is a self-signed certificate for `localhost` that the .NET SDK creates on your machine. Trusting it lets the demo's `https://localhost` endpoints load without browser warnings. You can also trust it ahead of time by running:
+>
+> ```bash
+> dotnet dev-certs https --trust
+> ```
+
+To run from the command line, you can use the following command from this project's root directory:
 
 ```bash
 dotnet run --project ./react-frontend/AppHost/
@@ -173,7 +182,7 @@ This demo app utilizes the [Backend for Frontend (BFF) pattern](https://datatrac
 - Orchestrating all API calls from the frontend to Wristband and other downstream API calls.
 - Destroying the application session and revoking the refresh token when a user logs out.
 
-API calls made from the frontend to C# pass along the application session cookie and a [CSRF token](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html#double-submit-cookie) with every request.  The server has middlewares for all protected routes that are responsbile for:
+API calls made from the frontend to C# pass along the application session cookie and a [CSRF token](https://docs.wristband.dev/docs/csrf-protection-for-backend-servers) with every request.  The server has middlewares for all protected routes that are responsible for:
 
 - Validating and refreshing the access token (if necessary)
 - "Touching" the application session cookie to extend session expiration

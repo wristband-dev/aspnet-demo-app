@@ -8,8 +8,7 @@ public static class AuthEndpoints
     public static RouteGroupBuilder MapAuthEndpoints(this WebApplication app)
     {
         var authRoutes = app.MapGroup("/auth")
-            .WithTags("Authentication")
-            .WithOpenApi();
+            .WithTags("Authentication");
 
         /****** LOGIN ENDPOINT ******/
 
