@@ -5,8 +5,7 @@ public static class ProtectedDemoEndpoints
     public static RouteGroupBuilder MapProtectedDemoEndpoints(this WebApplication app)
     {
         var protectedDemoRoutes = app.MapGroup("")
-            .WithTags("Demo Resources")
-            .WithOpenApi();
+            .WithTags("Demo Resources");
 
         /****** SESSION-PROTECTED ENDPOINTS ******/
 
@@ -44,13 +43,16 @@ public static class ProtectedDemoEndpoints
             var token = ctx.GetJwt();
             var payload = ctx.GetJwtPayload();
 
+            // Only a preview of the token is returned, so the full token never leaves the server.
+            var tokenPreview = $"{token![..10]}...{token[^4..]}";
+
             return Results.Ok(new 
             { 
                 Message = "This is a JWT-protected route.",
                 Timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
                 UserId = payload.Sub,
                 TenantId = payload.Claims?["tnt_id"],
-                Token = token,
+                TokenPreview = tokenPreview,
             });
         });
 
